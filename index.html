@@ -53,6 +53,13 @@ button:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px }
 .item.bought .tag { display: inline-block }
 .msg { color: var(--muted); font-size: 13px; min-height: 1em }
 .warn { background: var(--done); border: 1px dashed var(--accent); padding: 10px 14px; border-radius: 10px; margin-bottom: 18px; font-size: 14px }
+@media (max-width: 520px) {
+  .grid { gap: 12px }
+  .item { flex-direction: row }
+  .item img { width: 112px; flex: none; align-self: stretch; aspect-ratio: auto; min-height: 112px }
+  .info { padding: 12px; min-width: 0 }
+  .info h3 { font-size: 16px }
+}
 @media (prefers-reduced-motion: no-preference) { .item { transition: background .2s } }
 </style>
 </head>
@@ -81,43 +88,43 @@ const DB_URL = '';
 const SHP = 'https://down-br.img.susercontent.com/file/';
 const MGL = 'https://a-static.mlcdn.com.br/400x400/';
 const ITEMS = [
-  { id: 'pillowtop', nome: 'Pillow top La Plume Plus 6cm (Casal)', preco: '~R$ 320 (tamanho Casal)',
+  { id: 'pillowtop', nome: 'Pillow top La Plume Plus 6cm (Casal), porque agora a cama é dividida', preco: '~R$ 320 (tamanho Casal)',
     img: SHP + 'br-11134207-820lr-mlsdkyxekzr4fe', link: 'https://shopee.com.br/product/1640859874/23199026259' },
-  { id: 'tv55', nome: 'Smart TV 55"', preco: 'R$ 2.500 a R$ 2.900',
+  { id: 'tv55', nome: 'Smart TV 55" PARA QUEM GOSTAR MUITO DE MIM', preco: 'R$ 2.500 a R$ 2.900',
     img: MGL + 'smart-tv-55-samsung-4k-uhd-crystal-uhd-un55u8000hgxzd-one-ui-tizen-2026/magazineluiza/242406600/c972c951b2a1c7305e7374c16df66fa3.jpg',
     busca: 'smart tv 55 polegadas 4k' },
-  { id: 'rack-suspenso', nome: 'Rack suspenso para TV', preco: '~R$ 250',
+  { id: 'rack-suspenso', nome: 'Rack suspenso para TV real', preco: '~R$ 250',
     img: SHP + 'sg-11134201-8262p-mjqdq6lyzke890', link: 'https://br.shp.ee/qXRSMpQ9' },
-  { id: 'rack-sala', nome: 'Rack para sala com prateleiras', preco: '~R$ 270',
+  { id: 'rack-sala', nome: 'Rack para a TV imaginária', preco: '~R$ 270',
     img: SHP + 'br-11134207-820m1-mpmag2qzmsch0e', link: 'https://br.shp.ee/joaZnvws' },
-  { id: 'estante', nome: 'Estante livreiro 6 prateleiras', preco: '~R$ 180',
+  { id: 'estante', nome: 'Estante livreiro para por só livro bom', preco: '~R$ 180',
     img: SHP + 'br-11134207-820lb-mnn3ohsikn4087', link: 'https://br.shp.ee/24XVefhz' },
-  { id: 'banquetas', nome: 'Banqueta alta bistrô (2 unidades)', preco: '~R$ 75 cada',
+  { id: 'banquetas', nome: 'Banqueta alta bistrô (2 unidades, pra tomar café igual em série americana)', preco: '~R$ 75 cada',
     img: SHP + 'sg-11134201-7rcdj-lsbf5jr84jvz27', link: 'https://br.shp.ee/CEYv4BJq' },
-  { id: 'panelas', nome: 'Jogo de panelas de cerâmica (de preferência roxo)', preco: 'R$ 400 a R$ 450',
+  { id: 'panelas', nome: 'Jogo de panelas de cerâmica (roxo, óbvio)', preco: 'R$ 400 a R$ 450',
     img: MGL + 'jogo-de-panelas-ceramica-diamond-4-pecas-antiaderente-gas-e-inducao-casa-vita/rristerimports/panroxa/9b0dad29cf26139b73089e9456346595.jpeg',
     busca: 'jogo de panelas cerâmica roxo' },
-  { id: 'escorredor-loucas', nome: 'Escorredor de louças suspenso', preco: '~R$ 77 a R$ 100',
+  { id: 'escorredor-loucas', nome: 'Escorredor de louças suspenso, pra louça secar enquanto a gente discute quem lava', preco: '~R$ 77 a R$ 100',
     img: SHP + 'br-11134207-820ln-mot69zpv8irn1f', link: 'https://br.shp.ee/Xu2FyrmY' },
-  { id: 'escorredor-macarrao', nome: 'Escorredor de macarrão', preco: 'R$ 25 a R$ 45',
+  { id: 'escorredor-macarrao', nome: 'Escorredor de macarrão (chega de escorrer com a tampa da panela)', preco: 'R$ 25 a R$ 45',
     img: MGL + 'escorredor-inox-macarrao-legumes-verduras-inox-lancamento-24cm-inga/lar-mare/0220/8fc3968ab39827a55998c078113066de.jpeg',
     busca: 'escorredor de macarrão inox' },
-  { id: 'espelho', nome: 'Espelho retangular para o banheiro', preco: 'R$ 70 a R$ 360',
+  { id: 'espelho', nome: 'Espelho retangular pro banheiro (pra conferir o rímel bonito)', preco: 'R$ 70 a R$ 360',
     img: MGL + 'espelho-led-para-banheiro-touch-3-cores-de-luz-com-desembacador-e-display-digital-80x60-cm-bivolt-smart-norte/thechimportacao/t07/ea4a352920030586cfdb14e9d320d73d.jpeg',
     busca: 'espelho retangular banheiro' },
-  { id: 'arranhador', nome: 'Kit 2 arranhadores de canto para gatos', preco: '~R$ 50',
+  { id: 'arranhador', nome: 'Kit 2 arranhadores de canto para Ollie não arranhar o sofá', preco: '~R$ 50',
     img: SHP + 'br-11134207-820lx-mtfbl7y4ba4hf6', link: 'https://br.shp.ee/WbndAVYq' },
-  { id: 'caixa-areia', nome: 'Caixa de areia borda alta (2 unidades)', preco: '~R$ 63 cada',
+  { id: 'caixa-areia', nome: 'Caixa de areia borda alta (Se possível um para cada gato)', preco: '~R$ 63 cada',
     img: SHP + 'br-11134207-820lx-mpm0my5hlrlu7f', link: 'https://br.shp.ee/kJ82GTZN' },
-  { id: 'alimentador', nome: 'Alimentador automático Wi-Fi para pets', preco: '~R$ 270',
+  { id: 'alimentador', nome: 'Alimentador automático Wi-Fi para Pepo comer devagar', preco: '~R$ 270',
     img: SHP + 'br-11134207-820lp-mr1bqolosr2fb4', link: 'https://br.shp.ee/ciNCKXUX' },
-  { id: 'squish', nome: 'Squish roxo com glitter (sem formato de bichinho)', preco: 'R$ 40 a R$ 60',
+  { id: 'squish', nome: 'Squish roxo COM glitter (sem formato de bichinho)', preco: 'R$ 40 a R$ 60',
     img: MGL + 'squishy-cubo-gelo-antiestresse-sensorial-fidget-squeeze-ball-cor-roxo/zignau/icerox/3b808d656431bfea6c81847871097cf4.jpeg',
     busca: 'squishy roxo glitter' },
-  { id: 'rimel', nome: 'Rímel', preco: 'R$ 30 a R$ 70',
+  { id: 'rimel', nome: 'Rímel bonito', preco: 'R$ 30 a R$ 70',
     img: MGL + 'mascara-de-cilios-essence-i-love-extreme-crazy-volume/epocacosmeticos-integra/42367/1d9c5196529c99d45ce42b4a5f591296.jpeg',
     busca: 'máscara de cílios' },
-  { id: 'photocards-bts', nome: 'Photocards BTS', preco: 'R$ 20 a R$ 60',
+  { id: 'photocards-bts', nome: 'Photocards BTS da criança', preco: 'R$ 20 a R$ 60',
     img: MGL + 'k-pop-kit-photocards-bts-we-are-back/lojasweetpanda/kitpcbtswab/c08dc992f2b89c010954edb67e098bdf.jpeg',
     busca: 'photocards BTS' },
 ];
