@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chá de Casa Nova da Vic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* layout: faixa roxa com o convite no topo, grade de cartões de presente abaixo */
+:root {
+  --bg: #f7f3fb; --card: #ffffff; --fg: #2a1838; --muted: #6e5a80;
+  --accent: #7b3fbf; --accent-2: #b98ae6; --band: #4a1f78; --band-fg: #f4ecfc;
+  --done: #e9e1f2; --line: #e2d6ef;
+  --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  --body: "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #17101f; --card: #221830; --fg: #f1e9fa; --muted: #b6a3c9;
+  --accent: #c79bf2; --accent-2: #8a55c4; --band: #2c1446; --band-fg: #f1e9fa;
+  --done: #1c1427; --line: #382a4a; color-scheme: dark;
+} }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body) }
+.wrap { max-width: 1040px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)) }
+header { background: var(--band); color: var(--band-fg); padding-block: 48px 40px }
+.eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-2); font-weight: 600 }
+h1 { font: 800 clamp(34px, 7vw, 60px)/1.02 var(--display); margin: 8px 0 14px; text-wrap: balance }
+h1 em { font-style: normal; color: var(--accent-2) }
+.lead { max-width: 60ch; margin: 0; opacity: .9 }
+.dates { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 20px; font-size: 14px }
+.dates b { font-family: var(--display); font-size: 18px; margin-right: 6px }
+main { padding-block: 32px 64px }
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 18px }
+.bar h2 { font: 800 24px var(--display); margin: 0 }
+.bar span { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; list-style: none; padding: 0; margin: 0 }
+.item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column }
+.item img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #fff }
+.info { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1 }
+.info h3 { margin: 0; font: 700 18px/1.2 var(--display) }
+.price { color: var(--muted); font-size: 13px }
+.info a { color: var(--accent); font-size: 13px }
+.actions { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; flex-wrap: wrap }
+button { font: 600 14px var(--body); border-radius: 999px; padding: 9px 16px; cursor: pointer; border: 2px solid var(--accent) }
+button:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px }
+.buy { background: var(--accent); color: var(--card) }
+.ghost { background: transparent; color: var(--accent) }
+.item.bought { background: var(--done) }
+.item.bought img { filter: grayscale(1); opacity: .45 }
+.item.bought h3 { text-decoration: line-through; text-decoration-color: var(--accent) }
+.tag { display: none; align-self: flex-start; background: var(--accent); color: var(--card); font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px }
+.item.bought .tag { display: inline-block }
+.msg { color: var(--muted); font-size: 13px; min-height: 1em }
+.warn { background: var(--done); border: 1px dashed var(--accent); padding: 10px 14px; border-radius: 10px; margin-bottom: 18px; font-size: 14px }
+@media (prefers-reduced-motion: no-preference) { .item { transition: background .2s } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="eyebrow">Aniversário + casa nova</div>
+  <h1>Chá de Casa Nova da <em>Vic</em></h1>
+  <p class="lead">A Vic faz aniversário e a gente acabou de juntar as escovas de dente. Se quiser presentear, escolha algo da lista e marque como comprado para ninguém repetir.</p>
+  <div class="dates">
+    <span><b>19/12</b>a festa</span>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div id="warn" class="warn" hidden>Modo de teste: o banco não está configurado, então as marcações ficam só neste navegador.</div>
+  <div class="bar"><h2>Lista de presentes</h2><span id="count"></span></div>
+  <ul id="list" class="grid"></ul>
+</main>
+
+<script>
+// Cole aqui a URL do Firebase Realtime Database (ex.: https://cha-vic-default-rtdb.firebaseio.com)
+const DB_URL = '';
+
+// Para adicionar presentes, acrescente objetos aqui. id deve ser único e nunca mudar.
+// link: produto específico; sem link, "Ver onde comprar" abre uma busca com `busca` (ou o nome).
+const SHP = 'https://down-br.img.susercontent.com/file/';
+const MGL = 'https://a-static.mlcdn.com.br/400x400/';
+const ITEMS = [
+  { id: 'pillowtop', nome: 'Pillow top La Plume Plus 6cm (Queen)', preco: '~R$ 360 (tamanho Queen)',
+    img: SHP + 'br-11134207-820lr-mlsdkyxekzr4fe', link: 'https://shopee.com.br/product/1640859874/23199026259' },
+  { id: 'tv55', nome: 'Smart TV 55"', preco: 'R$ 2.500 a R$ 2.900',
+    img: MGL + 'smart-tv-55-samsung-4k-uhd-crystal-uhd-un55u8000hgxzd-one-ui-tizen-2026/magazineluiza/242406600/c972c951b2a1c7305e7374c16df66fa3.jpg',
+    busca: 'smart tv 55 polegadas 4k' },
+  { id: 'rack-suspenso', nome: 'Rack suspenso para TV', preco: '~R$ 250',
+    img: SHP + 'sg-11134201-8262p-mjqdq6lyzke890', link: 'https://br.shp.ee/qXRSMpQ9' },
+  { id: 'rack-sala', nome: 'Rack para sala com prateleiras', preco: '~R$ 270',
+    img: SHP + 'br-11134207-820m1-mpmag2qzmsch0e', link: 'https://br.shp.ee/joaZnvws' },
+  { id: 'estante', nome: 'Estante livreiro 6 prateleiras', preco: '~R$ 180',
+    img: SHP + 'br-11134207-820lb-mnn3ohsikn4087', link: 'https://br.shp.ee/24XVefhz' },
+  { id: 'banquetas', nome: 'Banqueta alta bistrô (2 unidades)', preco: '~R$ 75 cada',
+    img: SHP + 'sg-11134201-7rcdj-lsbf5jr84jvz27', link: 'https://br.shp.ee/CEYv4BJq' },
+  { id: 'panelas', nome: 'Jogo de panelas de cerâmica (de preferência roxo)', preco: 'R$ 400 a R$ 450',
+    img: MGL + 'jogo-de-panelas-ceramica-diamond-4-pecas-antiaderente-gas-e-inducao-casa-vita/rristerimports/panroxa/9b0dad29cf26139b73089e9456346595.jpeg',
+    busca: 'jogo de panelas cerâmica roxo' },
+  { id: 'escorredor-loucas', nome: 'Escorredor de louças suspenso', preco: '~R$ 77 a R$ 100',
+    img: SHP + 'br-11134207-820ln-mot69zpv8irn1f', link: 'https://br.shp.ee/Xu2FyrmY' },
+  { id: 'escorredor-macarrao', nome: 'Escorredor de macarrão', preco: 'R$ 25 a R$ 45',
+    img: MGL + 'escorredor-inox-macarrao-legumes-verduras-inox-lancamento-24cm-inga/lar-mare/0220/8fc3968ab39827a55998c078113066de.jpeg',
+    busca: 'escorredor de macarrão inox' },
+  { id: 'espelho', nome: 'Espelho para o banheiro', preco: 'R$ 150 a R$ 450',
+    img: MGL + 'espelho-led-3-cores-banheiro-organico-touch-c-desembacador-bivolt-fino-inox/finoinoxdobrasil/espelhodesign/91d06e40b6713619bb13059f13bc5f22.jpeg',
+    busca: 'espelho para banheiro' },
+  { id: 'arranhador', nome: 'Kit 2 arranhadores de canto para gatos', preco: '~R$ 50',
+    img: SHP + 'br-11134207-820lx-mtfbl7y4ba4hf6', link: 'https://br.shp.ee/WbndAVYq' },
+  { id: 'caixa-areia', nome: 'Caixa de areia borda alta (2 unidades)', preco: '~R$ 63 cada',
+    img: SHP + 'br-11134207-820lx-mpm0my5hlrlu7f', link: 'https://br.shp.ee/kJ82GTZN' },
+  { id: 'alimentador', nome: 'Alimentador automático Wi-Fi para pets', preco: '~R$ 270',
+    img: SHP + 'br-11134207-820lp-mr1bqolosr2fb4', link: 'https://br.shp.ee/ciNCKXUX' },
+  { id: 'squish', nome: 'Squish roxo com glitter', preco: 'R$ 40 a R$ 70',
+    img: MGL + 'squishy-jelly-fish-agua-viva-sensorial-macio-glitter-taba/draconiscomerciodigital/purplejellyfish/8bea9f74b5722a28521d0af3978b994d.jpeg',
+    busca: 'squishy roxo glitter' },
+  { id: 'rimel', nome: 'Rímel', preco: 'R$ 30 a R$ 70',
+    img: MGL + 'mascara-de-cilios-essence-i-love-extreme-crazy-volume/epocacosmeticos-integra/42367/1d9c5196529c99d45ce42b4a5f591296.jpeg',
+    busca: 'máscara de cílios' },
+  { id: 'photocards-bts', nome: 'Photocards BTS', preco: 'R$ 20 a R$ 60',
+    img: MGL + 'k-pop-kit-photocards-bts-we-are-back/lojasweetpanda/kitpcbtswab/c08dc992f2b89c010954edb67e098bdf.jpeg',
+    busca: 'photocards BTS' },
+];
+
+let bought = {};
+
+// shortcut: sem DB_URL guarda no localStorage (só para testar), configure o Firebase antes de divulgar
+const store = DB_URL ? {
+  async all() { const r = await fetch(`${DB_URL}/comprados.json`); if (!r.ok) throw r; return (await r.json()) || {}; },
+  async set(id, v) {
+    const r = await fetch(`${DB_URL}/comprados/${id}.json`, { method: v ? 'PUT' : 'DELETE', body: v ? 'true' : undefined });
+    if (!r.ok) throw r;
+  },
+} : {
+  async all() { try { return JSON.parse(localStorage.getItem('comprados')) || {}; } catch { return {}; } },
+  async set(id, v) { const b = await this.all(); v ? b[id] = true : delete b[id]; try { localStorage.setItem('comprados', JSON.stringify(b)); } catch {} },
+};
+
+const list = document.getElementById('list');
+document.getElementById('warn').hidden = !!DB_URL;
+
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+
+function render() {
+  list.replaceChildren(...ITEMS.map(it => {
+    const isBought = !!bought[it.id];
+    const msg = el('div', { className: 'msg', role: 'status' });
+    const btn = isBought
+      ? el('button', { className: 'ghost', textContent: 'Desmarcar', onclick: () => toggle(it, false, msg) })
+      : el('button', { className: 'buy', textContent: 'Vou dar este', onclick: () => toggle(it, true, msg) });
+    return el('li', { className: 'item' + (isBought ? ' bought' : '') },
+      el('img', { src: it.img, alt: it.nome, loading: 'lazy' }),
+      el('div', { className: 'info' },
+        el('span', { className: 'tag', textContent: 'Já comprado' }),
+        el('h3', { textContent: it.nome }),
+        el('div', { className: 'price', textContent: `Preço aproximado: ${it.preco}` }),
+        it.link
+          ? el('a', { href: it.link, target: '_blank', rel: 'noopener', textContent: 'Ver o produto' })
+          : el('a', { href: 'https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(it.busca || it.nome), target: '_blank', rel: 'noopener', textContent: 'Ver onde comprar' }),
+        el('div', { className: 'actions' }, btn), msg));
+  }));
+  const n = ITEMS.filter(i => bought[i.id]).length;
+  document.getElementById('count').textContent = `${n} de ${ITEMS.length} já comprados`;
+}
+
+async function load() {
+  try { bought = await store.all(); render(); } catch { /* mantém a última lista; tenta de novo no próximo ciclo */ }
+}
+
+async function toggle(it, v, msg) {
+  msg.textContent = 'Salvando...';
+  try {
+    if (v && (await store.all())[it.id]) { await load(); return; } // alguém marcou antes
+    await store.set(it.id, v);
+    await load();
+  } catch {
+    msg.textContent = 'Não consegui salvar. Confira a internet e tente de novo.';
+  }
+}
+
+render();
+load();
+setInterval(load, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>
