@@ -152,13 +152,24 @@ function el(tag, props = {}, ...kids) {
   return e;
 }
 
+// shortcut: "quem marcou" fica no navegador de quem clicou; trocou de aparelho ou limpou os dados, perde o Desmarcar
+function mine() { try { return JSON.parse(localStorage.getItem('meus')) || []; } catch { return []; } }
+function setMine(id, v) {
+  const m = mine().filter(x => x !== id);
+  if (v) m.push(id);
+  try { localStorage.setItem('meus', JSON.stringify(m)); } catch {}
+}
+
 function render() {
+  const meus = mine();
   list.replaceChildren(...ITEMS.map(it => {
     const isBought = !!bought[it.id];
     const msg = el('div', { className: 'msg', role: 'status' });
-    const btn = isBought
-      ? el('button', { className: 'ghost', textContent: 'Desmarcar', onclick: () => toggle(it, false, msg) })
-      : el('button', { className: 'buy', textContent: 'Vou dar este', onclick: () => toggle(it, true, msg) });
+    const btn = !isBought
+      ? el('button', { className: 'buy', textContent: 'Vou dar este', onclick: () => toggle(it, true, msg) })
+      : meus.includes(it.id)
+        ? el('button', { className: 'ghost', textContent: 'Desmarcar', onclick: () => toggle(it, false, msg) })
+        : '';
     return el('li', { className: 'item' + (isBought ? ' bought' : '') },
       el('img', { src: it.img, alt: it.nome, loading: 'lazy' }),
       el('div', { className: 'info' },
@@ -183,6 +194,7 @@ async function toggle(it, v, msg) {
   try {
     if (v && (await store.all())[it.id]) { await load(); return; } // alguém marcou antes
     await store.set(it.id, v);
+    setMine(it.id, v);
     await load();
   } catch {
     msg.textContent = 'Não consegui salvar. Confira a internet e tente de novo.';
