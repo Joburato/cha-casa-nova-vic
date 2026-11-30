@@ -87,7 +87,9 @@ const DB_URL = 'https://niver-vic-default-rtdb.firebaseio.com';
 // link: produto específico; sem link, "Ver onde comprar" abre uma busca com `busca` (ou o nome).
 const SHP = 'https://down-br.img.susercontent.com/file/';
 const MGL = 'https://a-static.mlcdn.com.br/400x400/';
+const HEART = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#efe4fa"/><path d="M50 82 C20 62 14 44 22 32 C30 20 45 22 50 34 C55 22 70 20 78 32 C86 44 80 62 50 82Z" fill="#7b3fbf"/></svg>');
 const ITEMS = [
+  { id: 'todo-amor', nome: 'Todo o amor do mundo', preco: 'não tem preço', img: HEART },
   { id: 'pillowtop', nome: 'Pillow top La Plume Plus 6cm (Casal), porque agora a cama é dividida', preco: '~R$ 320 (tamanho Casal)',
     img: SHP + 'br-11134207-820lr-mlsdkyxekzr4fe', link: 'https://shopee.com.br/product/1640859874/23199026259' },
   { id: 'tv55', nome: 'Smart TV 55" PARA QUEM GOSTAR MUITO DE MIM', preco: 'R$ 2.500 a R$ 2.900',
@@ -199,7 +201,7 @@ function render() {
         el('div', { className: 'price', textContent: `Preço aproximado: ${it.preco}` }),
         it.link
           ? el('a', { href: it.link, target: '_blank', rel: 'noopener', textContent: 'Ver o produto' })
-          : el('a', { href: 'https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(it.busca || it.nome), target: '_blank', rel: 'noopener', textContent: 'Ver onde comprar' }),
+          : it.busca ? el('a', { href: 'https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(it.busca), target: '_blank', rel: 'noopener', textContent: 'Ver onde comprar' }) : '',
         el('div', { className: 'actions' }, btn), msg));
   }));
   const n = ITEMS.filter(i => bought[i.id]).length;
